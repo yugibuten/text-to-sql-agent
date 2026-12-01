@@ -1,0 +1,74 @@
+# Grounding knowledge handed to the LLM alongside the live schema.
+# Edit this file to improve accuracy; no code changes needed.
+
+glossary:
+  - "revenue (also called sales or total sales) = sum(order_items.price). Freight (freight_value) is NOT revenue. Exclude orders whose order_status is 'canceled' or 'unavailable'."
+  - "customer = a person, identified by customers.customer_unique_id. customers.customer_id is created per ORDER, so count(DISTINCT customer_unique_id) to count people."
+  - "delivered order = orders.order_status = 'delivered'."
+  - "late delivery = order_delivered_customer_date > order_estimated_delivery_date (ignore rows where order_delivered_customer_date IS NULL)."
+  - "The data covers roughly September 2016 to October 2018. Relative dates like 'last month' are not supported; use explicit dates."
+  - "order value (also called order total or amount paid) = sum(order_payments.payment_value) per order. Includes freight and reflects vouchers. An order can have several payment rows."
+  - "item value = sum(order_items.price) per order, freight excluded."
+  - "delivery time = elapsed time from order_purchase_timestamp to order_delivered_customer_date, for delivered orders with a non-NULL delivery date."
+  - "review counting by category: an order can contain several items of one category; count that order's reviews once per category, not once per item."
+  - "Excluding canceled and unavailable orders applies ONLY to revenue and sales. Counts of orders or customers, item value, order value and delivery times include every order status unless the question names a status."
+notes:
+  - "An order can have several rows in order_items and several rows in order_payments. Joining both in one query multiplies rows and inflates sums. Aggregate each table separately (subquery or CTE) before combining."
+  - "products.product_category is already translated to English and can be NULL."
+  - "Always prefix tables with the schema, e.g. analytics.orders."
+
+# Columns whose distinct values are shown to the model (prevents wrong literals like 'complete').
+categorical:
+  - orders.order_status
+  - order_payments.payment_type
+  - customers.customer_state
+  - sellers.seller_state
+  - products.product_category
+  - order_reviews.review_score
+
+columns:
+  customers.customer_id: "Key per order (not per person). Joins to orders.customer_id."
+  customers.customer_unique_id: "Stable identifier of the real person."
+  customers.customer_city: "Customer city (lowercase, Portuguese spelling)."
+  customers.customer_state: "Two-letter Brazilian state code, e.g. SP."
+
+  sellers.seller_id: "Seller key. Joins to order_items.seller_id."
+  sellers.seller_city: "Seller city."
+  sellers.seller_state: "Two-letter Brazilian state code."
+
+  products.product_id: "Product key. Joins to order_items.product_id."
+  products.product_category: "English product category name, may be NULL."
+  products.product_photos_qty: "Number of photos in the listing."
+  products.product_weight_g: "Weight in grams."
+  products.product_length_cm: "Length in centimetres."
+  products.product_height_cm: "Height in centimetres."
+  products.product_width_cm: "Width in centimetres."
+
+  orders.order_id: "Order key."
+  orders.customer_id: "Joins to customers.customer_id."
+  orders.order_status: "Lifecycle status of the order."
+  orders.order_purchase_timestamp: "When the customer placed the order."
+  orders.order_approved_at: "When payment was approved."
+  orders.order_delivered_carrier_date: "When the order was handed to the carrier."
+  orders.order_delivered_customer_date: "When the customer received it. NULL if not delivered."
+  orders.order_estimated_delivery_date: "Delivery date promised to the customer."
+
+  order_items.order_id: "Joins to orders.order_id."
+  order_items.order_item_id: "Position of the item inside its order (1, 2, 3...)."
+  order_items.product_id: "Joins to products.product_id."
+  order_items.seller_id: "Joins to sellers.seller_id."
+  order_items.shipping_limit_date: "Deadline for the seller to hand the item to the carrier."
+  order_items.price: "Item price in BRL, excluding freight."
+  order_items.freight_value: "Shipping cost for this item in BRL."
+
+  order_payments.order_id: "Joins to orders.order_id."
+  order_payments.payment_sequential: "Order of the payment when an order is paid in several parts."
+  order_payments.payment_type: "Payment method."
+  order_payments.payment_installments: "Number of installments chosen."
+  order_payments.payment_value: "Amount paid in BRL."
+
+  order_reviews.review_id: "Review identifier (not unique across the table)."
+  order_reviews.order_id: "Joins to orders.order_id."
+  order_reviews.review_score: "Rating from 1 (worst) to 5 (best)."
+  order_reviews.review_creation_date: "When the review survey was sent."
+
