@@ -1,4 +1,4 @@
-# Text-to-SQL Agent
+# Olist Analyst
 
 A conversational text-to-SQL agent for e-commerce analytics. Ask a question in plain English and inspect the answer, the PostgreSQL query and every step the agent took to produce it.
 
@@ -48,8 +48,15 @@ For live questions, follow the [PostgreSQL and Gemini setup](docs/setup.md). Run
 
 The [34-case benchmark](evals/questions.yaml) compares returned rows with reference SQL and checks whether the agent clarifies or refuses when appropriate. The [earlier glossary version](evals/results/run-20261201-115155-glossary-fix.json) passed 32 of 34 cases. That score predates LangGraph. A fresh live evaluation of this version is still pending.
 
+
+
 ```sh
 python -m pytest -q
 TEST_POSTGRES=1 python -m pytest -q       # Requires populated database
 python evals/run_evals.py --label graph   # Uses Gemini quota on cache misses
 ```
+
+## Demo Video
+https://github.com/user-attachments/assets/2171da18-b4cc-4751-b30c-7d743d890fca
+
+
