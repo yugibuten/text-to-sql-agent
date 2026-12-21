@@ -1,12 +1,12 @@
-# Olist Analyst
+# Text-to-SQL Agent
 
-A conversational text-to-SQL agent for the Olist e-commerce dataset. Ask a question in plain English and inspect the answer, the PostgreSQL query and every step the agent took to produce it.
+A conversational text-to-SQL agent for e-commerce analytics. Ask a question in plain English and inspect the answer, the PostgreSQL query and every step the agent took to produce it.
 
-**[▶ Watch the live demo (3:21 · MOV)](docs/olist-demo.mov)**
+**[▶ Watch the live demo (3:21 · MOV)](docs/demo.mov)**
 
 See the agent validate a query across three tables and rank the top five product categories by revenue in 2017.
 
-[![Terminal showing SQL validation and the five highest-revenue product categories](docs/demo-preview.png)](docs/olist-demo.mov)
+[![Terminal showing SQL validation and the five highest-revenue product categories](docs/demo-preview.png)](docs/demo.mov)
 
 ## How it works
 
@@ -14,7 +14,7 @@ See the agent validate a query across three tables and rank the top five product
 > **Agent** — Should I rank customers by revenue or by number of orders?<br>
 > **You** — Rank the top five by revenue in 2017.
 
-The distinction matters. In Olist, a customer can have a different ID for every order. The [business glossary](app/semantics.yaml) tells the agent to group people by `customer_unique_id` and calculate revenue from item prices, excluding freight and canceled or unavailable orders.
+The distinction matters. In this dataset, a customer can have a different ID for every order. The [business glossary](app/semantics.yaml) tells the agent to group people by `customer_unique_id` and calculate revenue from item prices, excluding freight and canceled or unavailable orders.
 
 1. **Understand the question.** The CLI and FastAPI web app share a LangGraph workflow. The agent can ask for clarification, decline a request or use the last four turns to interpret a follow-up.
 2. **Generate SQL.** Gemini receives the question, schema metadata from seven curated views, business definitions and a relevant SQL example when available.
@@ -50,6 +50,6 @@ The [34-case benchmark](evals/questions.yaml) compares returned rows with refere
 
 ```sh
 python -m pytest -q
-TEST_POSTGRES=1 python -m pytest -q       # Requires populated Olist database
+TEST_POSTGRES=1 python -m pytest -q       # Requires populated database
 python evals/run_evals.py --label graph   # Uses Gemini quota on cache misses
 ```

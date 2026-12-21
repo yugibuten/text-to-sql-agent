@@ -66,7 +66,7 @@ class TextToSQLAgent:
             ).fetchone()
             if role != "agent_readonly" or readonly != "on":
                 raise RuntimeError(
-                    "Configure AGENT_DATABASE_URL with the read-only Olist role."
+                    "Configure AGENT_DATABASE_URL with the read-only role."
                 )
             catalog = load_catalog(conn, s.schema_name)
         llm = GeminiClient(

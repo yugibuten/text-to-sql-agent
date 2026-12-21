@@ -124,7 +124,7 @@ def test_sessions(monkeypatch):
     agent, _ = build(GOOD)
     with TestClient(create_app(agent)) as client:
         assert client.get("/health").json()["auth_required"]
-        assert "Olist" in client.get("/").text
+        assert "Text-to-SQL Agent" in client.get("/").text
 
         def ask(**data):
             return client.post("/v1/ask", json=data)

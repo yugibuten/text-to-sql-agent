@@ -5,7 +5,7 @@
 ```mermaid
 flowchart TD
   subgraph Data
-    CSV[9 Olist files] --> Raw[9 public tables] --> Views[7 analytics views]
+    CSV[9 CSV files] --> Raw[9 public tables] --> Views[7 analytics views]
     Views --> Catalog[Live catalog]
     Glossary[semantics.yaml] --> Catalog
   end
@@ -43,7 +43,7 @@ flowchart TD
 | Area | Implementation |
 |---|---|
 | Catalog | Startup checks the role and transaction default. Column descriptions, categorical samples and business definitions augment the live schema. |
-| Retrieval | Full schema by default. SCHEMA_TOP_K enables lexical ranking with Olist join tables added back. A matching example is selected from three independent templates. Repair sees the full catalog. |
+| Retrieval | Full schema by default. SCHEMA_TOP_K enables lexical ranking with join tables added back. A matching example is selected from three independent templates. Repair sees the full catalog. |
 | Intent | Rules catch common writes, instruction overrides, ambiguous rankings and relative dates. Gemini can also ask for clarification or decline. Input rules are heuristic. |
 | State | Each graph invocation owns its result, prompt, candidate, diagnostic and seen queries. Conversation history retains the last four successful or clarification turns with SQL or messages. |
 | Validation | SQLGlot checks statement count, query type, forbidden nodes, allowed views, prohibited functions and columns. It caps the result. SQL parsing cannot guarantee semantic correctness. |

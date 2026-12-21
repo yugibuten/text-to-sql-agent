@@ -84,7 +84,7 @@ def display_step(node, result, update):
 def live():
     agent = TextToSQLAgent.from_settings(replace(settings, cache_path=None))
     chat = Conversation(agent)
-    print("Olist Analyst  /  Gemini + PostgreSQL  /  cache off")
+    print("Text-to-SQL Agent  /  Gemini + PostgreSQL  /  cache off")
     print("Type a question, /reset for a new chat or /quit to exit.")
     try:
         while True:

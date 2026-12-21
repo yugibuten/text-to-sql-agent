@@ -1,7 +1,7 @@
 # Text-to-SQL eval set (seed). Target: 30+ questions.
 #
 # HOW TO USE
-#  1. Run every gold_sql in psql as agent_readonly (psql -U agent_readonly -d olist).
+#  1. Run every gold_sql in psql as agent_readonly (psql -U agent_readonly -d ecommerce).
 #  2. Eyeball the result. Does it make sense? Cross-check one or two against raw tables.
 #  3. Only then set verified: true. Unverified gold SQL is a bug in your benchmark.
 #

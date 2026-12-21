@@ -50,11 +50,11 @@ BEGIN
     IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'agent_readonly') THEN
         CREATE ROLE agent_readonly LOGIN PASSWORD 'change_me';
     END IF;
+    EXECUTE format('GRANT CONNECT ON DATABASE %I TO agent_readonly', current_database());
 END
 $$;
 
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
-GRANT CONNECT ON DATABASE olist TO agent_readonly;
 GRANT USAGE ON SCHEMA analytics TO agent_readonly;
 GRANT SELECT ON ALL TABLES IN SCHEMA analytics TO agent_readonly;
 ALTER DEFAULT PRIVILEGES IN SCHEMA analytics GRANT SELECT ON TABLES TO agent_readonly;

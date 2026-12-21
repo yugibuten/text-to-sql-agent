@@ -4,8 +4,8 @@ Run the Python environment commands in the [README](../README.md) first.
 
 ## Run with real data
 
-1. Start with a fresh local database using `docker compose up -d --wait db`. On first initialization Compose applies the scripts in [sql](../sql). If you already have a populated Olist database, skip initialization and loading.
-2. Place all nine Olist CSV files in `data/`. See [the loader](../scripts/load_olist.py) for filenames. **Loading replaces all rows in the target Olist tables.** Only run `python scripts/load_olist.py data` against a dedicated instance. The loader reads `DATABASE_URL` from the shell.
+1. Start with a fresh local database using `docker compose up -d --wait db`. On first initialization Compose applies the scripts in [sql](../sql). If you already have a populated database, skip initialization and loading. Keep your existing `AGENT_DATABASE_URL`. Fresh installations default to `ecommerce`. For an existing Compose volume, set `POSTGRES_DB` in `.env` to the original database name.
+2. Place all nine CSV files in `data/`. See [the loader](../scripts/load_data.py) for filenames. **Loading replaces all rows in the target tables.** Only run `python scripts/load_data.py data` against a dedicated instance. The loader reads `DATABASE_URL` from the shell.
 3. For a new checkout, copy `.env.example` to `.env` and set `GEMINI_API_KEY`. Use the supplied read-only role for `AGENT_DATABASE_URL`. Keep credentials out of Git.
 4. Start either interface from the project root.
 

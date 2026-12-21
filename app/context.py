@@ -13,7 +13,7 @@ def tokens(text):
 
 
 def retrieve(catalog: Catalog, text: str, k: int) -> Catalog:
-    """Optional lexical retrieval. Include bridge tables for Olist joins."""
+    """Optional lexical retrieval. Include bridge tables for joins."""
     if not k or k >= len(catalog.tables):
         return catalog
     explicit = tokens(text)

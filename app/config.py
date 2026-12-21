@@ -15,7 +15,7 @@ class Settings:
     # Read-only role created by sql/02_views_and_readonly_role.sql
     agent_db_url: str = os.environ.get(
         "AGENT_DATABASE_URL",
-        "postgresql://agent_readonly:change_me@localhost:5432/olist",
+        "postgresql://agent_readonly:change_me@localhost:5432/ecommerce",
     )
     gemini_api_key: str | None = os.environ.get("GEMINI_API_KEY")
     gemini_model: str = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")

@@ -13,7 +13,7 @@ from app.pipeline import TextToSQLAgent
 from app.validator import SQLValidator
 
 pytestmark = pytest.mark.skipif(
-    os.getenv("TEST_POSTGRES") != "1", reason="set TEST_POSTGRES=1 for Olist"
+    os.getenv("TEST_POSTGRES") != "1", reason="set TEST_POSTGRES=1 for PostgreSQL integration tests"
 )
 
 

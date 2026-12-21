@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create the 'olist' database and run sql/01_*.sql and sql/02_*.sql.
+"""Create the 'ecommerce' database and run sql/01_*.sql and sql/02_*.sql.
 
 Works with any local Postgres (no Docker, no psql needed).
 
@@ -21,7 +21,7 @@ from psycopg.conninfo import make_conninfo
 ADMIN_DSN = os.environ.get(
     "ADMIN_DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/postgres"
 )
-DB_NAME = "olist"
+DB_NAME = "ecommerce"
 SQL_DIR = Path(__file__).resolve().parent.parent / "sql"
 SCRIPTS = ["01_schema.sql", "02_views_and_readonly_role.sql"]
 
@@ -39,13 +39,13 @@ def main() -> None:
         conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(DB_NAME)))
         print(f"Created database '{DB_NAME}'")
 
-    olist_dsn = make_conninfo(ADMIN_DSN, dbname=DB_NAME)
-    with psycopg.connect(olist_dsn, autocommit=True) as conn:
+    target_dsn = make_conninfo(ADMIN_DSN, dbname=DB_NAME)
+    with psycopg.connect(target_dsn, autocommit=True) as conn:
         for name in SCRIPTS:
             conn.execute((SQL_DIR / name).read_text(encoding="utf-8"))
             print(f"Ran {name}")
 
-    print("Setup complete. Next: python scripts/load_olist.py")
+    print("Setup complete. Next: python scripts/load_data.py")
 
 
 if __name__ == "__main__":

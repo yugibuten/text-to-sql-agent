@@ -1,4 +1,4 @@
--- Olist Brazilian E-Commerce schema
+-- Brazilian E-Commerce schema
 -- Column ORDER matches the CSV files exactly, because the loader maps by position.
 -- Typos in the source headers (e.g. "lenght") are fixed here.
 

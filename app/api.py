@@ -58,7 +58,7 @@ def create_app(agent=None):
             if agent is None:
                 app.state.agent.llm.close()
 
-    app = FastAPI(title="Olist Analyst", lifespan=lifespan)
+    app = FastAPI(title="Text-to-SQL Agent", lifespan=lifespan)
     sessions = {}
     mutex = Lock()
     slots = BoundedSemaphore(4)
