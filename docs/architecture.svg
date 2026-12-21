@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500">
+<rect width="1200" height="1500" fill="#f6f7f2"/>
+<g font-family="Arial, sans-serif" fill="#102e35">
+<text x="72" y="82" font-size="26" font-weight="bold" letter-spacing="4" fill="#107768">OLIST ANALYST   /   SYSTEM ARCHITECTURE</text>
+<text x="68" y="180" font-size="76" font-weight="bold">How the agent fixes SQL</text>
+<text x="72" y="241" font-size="33">“How many orders were delivered in 2017?”</text>
+<rect x="48" y="304" width="1104" height="972" rx="36" fill="#e6ede9"/>
+<text x="88" y="366" font-size="25" letter-spacing="3" font-weight="bold">LANGGRAPH WORKFLOW</text><path d="M350 570v44" stroke="#174c49" stroke-width="5"/><path d="M338 609h24l-12 18z" fill="#174c49"/><path d="M350 790v44" stroke="#174c49" stroke-width="5"/><path d="M338 829h24l-12 18z" fill="#174c49"/><path d="M350 1010v44" stroke="#174c49" stroke-width="5"/><path d="M338 1049h24l-12 18z" fill="#174c49"/><rect x="88" y="408" width="524" height="162" rx="20" fill="white"/>
+<text x="118" y="457" font-size="33" font-weight="bold">01   Understand the request</text>
+<text x="118" y="504" font-size="27">Use recent turns for follow-ups.</text>
+<text x="118" y="540" font-size="27">Clarify or decline when needed.</text><rect x="88" y="628" width="524" height="162" rx="20" fill="#ffe6a7"/>
+<text x="118" y="677" font-size="33" font-weight="bold">02   Generate SQL</text>
+<text x="118" y="724" font-size="27">Gemini drafts a SELECT query</text>
+<text x="118" y="760" font-size="27">using the catalog and glossary.</text><rect x="88" y="848" width="524" height="162" rx="20" fill="#b9e7cf"/>
+<text x="118" y="897" font-size="33" font-weight="bold">03   Validate with SQLGlot</text>
+<text x="118" y="944" font-size="27">Check operations, views and</text>
+<text x="118" y="980" font-size="27">columns. Apply a row cap.</text><rect x="88" y="1068" width="524" height="162" rx="20" fill="#b9e7cf"/>
+<text x="118" y="1117" font-size="33" font-weight="bold">04   Run on PostgreSQL</text>
+<text x="118" y="1164" font-size="27">Read-only role · 10 s timeout</text>
+<text x="118" y="1200" font-size="27">Seven curated analytics views</text><rect x="706" y="628" width="406" height="162" rx="20" fill="#cde3fa"/>
+<text x="736" y="677" font-size="33" font-weight="bold">Query context</text>
+<text x="736" y="724" font-size="27">Live schema, definitions</text>
+<text x="736" y="760" font-size="27">and a relevant example</text><rect x="706" y="848" width="406" height="162" rx="20" fill="#ffe6a7"/>
+<text x="736" y="897" font-size="33" font-weight="bold">Repair with Gemini</text>
+<text x="736" y="944" font-size="27">Retry at most twice.</text>
+<text x="736" y="980" font-size="27">Validate every revision.</text><path d="M706 710H630 M612 899H688 M706 961H630 M612 1150H912V1028" stroke="#174c49" stroke-width="5" fill="none"/>
+<path fill="#174c49" d="M632 698v24l-19-12z M686 887v24l19-12z M632 949v24l-19-12z M900 1030h24l-12-19z"/>
+<text x="735" y="1092" font-size="24" font-weight="bold">Recoverable</text><text x="735" y="1123" font-size="24" font-weight="bold">SQL error</text>
+<text x="704" y="495" font-size="26" font-weight="bold">Stop on policy violations</text><text x="704" y="534" font-size="26">or repeated queries.</text>
+<text x="72" y="1362" font-size="36" font-weight="bold">The user sees the result and the SQL.</text>
+<text x="72" y="1420" font-size="29">CLI or FastAPI web app  ·  Rows, summary, warnings and trace</text>
+</g></svg>

@@ -1,8 +1,7 @@
 """Schema catalog: live column list + descriptions + sample values.
 
-Stage 1 gives the model the WHOLE curated schema (7 small views). A retrieval
-step that selects only relevant tables is a later stage, added when the schema
-is big enough for it to matter (e.g. the Spider benchmark).
+The validator always receives the complete catalog. Optional prompt retrieval
+in app.context selects a subset of views for generation.
 """
 from dataclasses import dataclass, field
 from pathlib import Path

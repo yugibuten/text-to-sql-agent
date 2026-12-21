@@ -7,10 +7,34 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: olist
     ports:
-      - "5432:5432"   # change the left side to 5433 if you already run Postgres locally
+      - "127.0.0.1:5432:5432"   # change the left side to 5433 if you already run Postgres locally
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./sql:/docker-entrypoint-initdb.d:ro   # runs 01_*.sql, 02_*.sql on first start only
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres -d olist"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  api:
+    profiles: ["web"]
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      AGENT_DATABASE_URL: postgresql://agent_readonly:change_me@db:5432/olist
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
+      GEMINI_FALLBACK_MODELS: ${GEMINI_FALLBACK_MODELS:-gemini-3.5-flash-lite}
+      ANALYST_API_KEY: ${ANALYST_API_KEY:-}
+      MAX_ROWS: ${MAX_ROWS:-1000}
+      MAX_REPAIRS: ${MAX_REPAIRS:-2}
+      SCHEMA_TOP_K: ${SCHEMA_TOP_K:-0}
+    ports:
+      - "127.0.0.1:8000:8000"
 
 volumes:
   pgdata:

@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Ask the Stage 1 agent a question from the terminal.
+"""Ask the analytics agent a question from the terminal.
 
 Usage:
     python scripts/ask.py "How many orders were delivered?"
     python scripts/ask.py            # interactive mode (empty line to quit)
     python scripts/ask.py --schema   # print the schema prompt sent to the model
 """
+
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from app.context import Conversation
 from app.pipeline import AgentResult, TextToSQLAgent  # noqa: E402
 
 MAX_PRINT_ROWS = 20
@@ -18,6 +20,11 @@ MAX_PRINT_ROWS = 20
 
 def show(r: AgentResult) -> None:
     print(f"\nstatus : {r.status}")
+    if r.answer:
+        print(r.answer)
+    print(" → ".join(r.trace))
+    for note in r.notes + r.definitions:
+        print(note)
     if r.sql:
         print(f"sql    :\n{r.sql}")
     if r.message:
@@ -52,11 +59,18 @@ def main() -> None:
     if args:
         show(agent.ask(" ".join(args)))
         return
+    chat = Conversation(agent)
+    print("Use /reset to clear context. Empty line exits.")
     while True:
         question = input("question> ").strip()
         if not question:
             break
-        show(agent.ask(question))
+        if question == "/reset":
+            chat.history.clear()
+        elif len(question) > 2000:
+            print("Question exceeds 2000 characters.")
+        else:
+            show(chat.ask(question))
 
 
 if __name__ == "__main__":

@@ -1,17 +1,15 @@
-"""Stage 1 pipeline: question -> Gemini -> validator -> read-only execution.
+"""Public facade for CLI, API and evaluation."""
 
-Linear on purpose. The repair loop (LangGraph) is the next stage.
-"""
-import time
 from dataclasses import dataclass, field
 
 import psycopg
 
 from .catalog import Catalog, load_catalog
-from .config import Settings, settings as default_settings
+from .config import Settings
+from .config import settings as default_settings
 from .executor import Executor
-from .llm import GeminiClient, extract_sql
-from .prompts import DECLINE_PREFIX, SYSTEM_PROMPT, build_user_prompt
+from .graph import workflow
+from .llm import GeminiClient
 from .validator import SQLValidator
 
 # status values: ok | declined | invalid_sql | execution_error | llm_error
@@ -21,6 +19,18 @@ from .validator import SQLValidator
 class AgentResult:
     question: str
     status: str
+    intent: str = "query"
+    answer: str | None = None
+    generations: int = 0
+    repairs: int = 0
+    provider_calls: int = 0
+    cache_hits: int = 0
+    errors: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+    definitions: list[str] = field(default_factory=list)
+    trace: list[str] = field(default_factory=list)
+    tables: list[str] = field(default_factory=list)
+    context_tables: list[str] = field(default_factory=list)
     sql: str | None = None
     raw_output: str | None = None
     columns: list[str] = field(default_factory=list)
@@ -31,63 +41,50 @@ class AgentResult:
 
 
 class TextToSQLAgent:
-    def __init__(self, catalog: Catalog, llm: GeminiClient, validator: SQLValidator,
-                 executor: Executor):
+    def __init__(
+        self,
+        catalog: Catalog,
+        llm: GeminiClient,
+        validator: SQLValidator,
+        executor: Executor,
+        max_repairs=2,
+        schema_top_k=0,
+    ):
         self.catalog = catalog
         self.llm = llm
         self.validator = validator
         self.executor = executor
-        self._schema_prompt = catalog.to_prompt()
+        self.max_repairs = max_repairs
+        self.schema_top_k = schema_top_k
+        self.graph = workflow(self)
 
     @classmethod
     def from_settings(cls, s: Settings = default_settings) -> "TextToSQLAgent":
-        with psycopg.connect(s.agent_db_url) as conn:
+        with psycopg.connect(s.agent_db_url, connect_timeout=5) as conn:
+            role, readonly = conn.execute(
+                "SELECT current_user, current_setting('transaction_read_only')"
+            ).fetchone()
+            if role != "agent_readonly" or readonly != "on":
+                raise RuntimeError(
+                    "Configure AGENT_DATABASE_URL with the read-only Olist role."
+                )
             catalog = load_catalog(conn, s.schema_name)
-        llm = GeminiClient(s.gemini_api_key, s.gemini_model, s.cache_path, s.gemini_fallback_models)
+        llm = GeminiClient(
+            s.gemini_api_key, s.gemini_model, s.cache_path, s.gemini_fallback_models
+        )
         validator = SQLValidator(catalog.allowed(), s.schema_name, s.max_rows)
         executor = Executor(s.agent_db_url, s.max_rows)
-        return cls(catalog, llm, validator, executor)
+        return cls(catalog, llm, validator, executor, s.max_repairs, s.schema_top_k)
 
-    def ask(self, question: str) -> AgentResult:
-        result = AgentResult(question=question, status="ok")
-        t0 = time.perf_counter()
-
-        # 1. generate
-        try:
-            raw = self.llm.generate(SYSTEM_PROMPT, build_user_prompt(self._schema_prompt, question))
-        except Exception as e:
-            result.status, result.message = "llm_error", f"{type(e).__name__}: {e}"
-            return result
-        result.timings_ms["generate"] = _ms(t0)
-        result.raw_output = raw
-        sql = extract_sql(raw)
-
-        # model-level decline (a dedicated intent guard is a later stage)
-        if sql.upper().startswith(DECLINE_PREFIX):
-            result.status = "declined"
-            result.message = sql[len(DECLINE_PREFIX):].strip()
-            return result
-
-        # 2. validate
-        t1 = time.perf_counter()
-        check = self.validator.validate(sql)
-        result.timings_ms["validate"] = _ms(t1)
-        if not check.ok:
-            result.status, result.sql, result.message = "invalid_sql", sql, check.error
-            return result
-        result.sql = check.sql
-
-        # 3. execute
-        t2 = time.perf_counter()
-        run = self.executor.run(check.sql)
-        result.timings_ms["execute"] = _ms(t2)
-        if not run.ok:
-            result.status, result.message = "execution_error", run.error
-            return result
-
-        result.columns, result.rows, result.truncated = run.columns, run.rows, run.truncated
-        return result
-
-
-def _ms(start: float) -> int:
-    return int((time.perf_counter() - start) * 1000)
+    def ask(self, question: str, *, history=None) -> AgentResult:
+        if not question.strip() or len(question) > 2000:
+            raise ValueError("Provide a question of 1–2000 characters.")
+        state = self.graph.invoke(
+            {
+                "result": AgentResult(question, "ok"),
+                "history": history or [],
+                "seen": [],
+            },
+            config={"recursion_limit": 32},
+        )
+        return state["result"]

@@ -4,3 +4,9 @@
 __pycache__/
 data/
 *.pyc
+venv/
+.env.*
+!.env.example
+/details.txt
+/text-sql.png
+/evals/results/run-*.json

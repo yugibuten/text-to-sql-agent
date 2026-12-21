@@ -1,0 +1,6 @@
+**
+!requirements.txt
+!app/
+!app/*.py
+!app/*.yaml
+!app/index.html

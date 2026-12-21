@@ -1,4 +1,5 @@
 """Central settings, read from environment variables (or a .env file)."""
+
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,12 +21,26 @@ class Settings:
     gemini_model: str = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
     gemini_fallback_models: tuple[str, ...] = tuple(
         m.strip()
-        for m in os.environ.get("GEMINI_FALLBACK_MODELS", "gemini-3.5-flash-lite").split(",")
+        for m in os.environ.get(
+            "GEMINI_FALLBACK_MODELS", "gemini-3.5-flash-lite"
+        ).split(",")
         if m.strip()
     )
     schema_name: str = "analytics"
     max_rows: int = int(os.environ.get("MAX_ROWS", "1000"))
+    max_repairs: int = int(os.getenv("MAX_REPAIRS", "2"))
+    schema_top_k: int = int(os.getenv("SCHEMA_TOP_K", "0"))
     cache_path: Path = ROOT / ".cache" / "llm_cache.sqlite"
+
+    def __post_init__(self):
+        if (
+            not 0 <= self.max_repairs <= 4
+            or not 1 <= self.max_rows <= 5000
+            or self.schema_top_k < 0
+        ):
+            raise ValueError(
+                "Check MAX_REPAIRS (0–4), MAX_ROWS (1–5000) and SCHEMA_TOP_K (>=0)"
+            )
 
 
 settings = Settings()

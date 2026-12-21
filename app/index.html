@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olist / Analyst</title>
+<style>
+body{margin:7vh auto;padding:0 5%;max-width:850px;font:15px/1.6 ui-monospace,monospace;color:#212825;background:#fafbf8}
+header,form{display:flex;align-items:center;gap:12px}header{justify-content:space-between}
+button,input{font:inherit;border:1px solid #bcc8c1;padding:10px;border-radius:5px;background:white}
+button{cursor:pointer}form button{background:#17533e;color:white}input{flex:1;min-width:0}
+article{border-top:1px solid #ccd6cf;padding:20px 0;margin-top:22px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+summary,small{color:#45685b;cursor:pointer}div{overflow:auto;max-height:350px}table{border-collapse:collapse;font-size:13px}
+td,th{padding:5px 14px;text-align:left;border-bottom:1px solid #dde5df;white-space:nowrap}
+</style>
+<header><strong>Olist / Analyst</strong><button id="reset">New chat</button></header>
+<p>Ask about orders, customers and sales · 2016–2018</p>
+<input hidden id="key" type="password" placeholder="API key" aria-label="API key">
+<form><input required maxlength="2000" id="q" aria-label="Question" placeholder="How many orders were delivered in 2017?" autofocus><button>Run ↵</button></form>
+<main></main>
+<script>
+const $=s=>document.querySelector(s), main=$('main')
+let session=null
+fetch('/health').then(r=>r.json()).then(r=>$('#key').hidden=!r.auth_required)
+function add(parent,tag,text=''){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+$('#reset').onclick=()=>{session=null;main.replaceChildren();$('#q').focus()}
+$('form').onsubmit=async e=>{
+ e.preventDefault()
+ const question=$('#q').value, box=document.createElement('article')
+ main.prepend(box);add(box,'strong',question)
+ const answer=add(box,'p','Running…')
+ $('form button').disabled=$('#reset').disabled=true
+ try{
+ const response=await fetch('/v1/ask',{method:'POST',headers:{'Content-Type':'application/json','X-API-Key':$('#key').value},body:JSON.stringify({question,session})})
+ const r=await response.json()
+ if(!response.ok)throw Error(typeof r.detail==='string'?r.detail:'Check your question.')
+ session=r.session;$('#q').value=''
+ answer.textContent=r.answer||r.message
+ for(const note of r.notes)add(box,'p',note)
+ if(r.columns.length){
+ const table=add(add(box,'div'),'table')
+ for(const [i,row] of [r.columns,...r.rows].entries()){const tr=add(table,'tr');for(const value of row)add(tr,i?'td':'th',value??'NULL')}
+ }
+ const d=add(box,'details');add(d,'summary',r.trace.join(' → '))
+ add(d,'pre',[...r.definitions,r.sql,JSON.stringify(r.timings_ms)+' ms'].filter(Boolean).join('\n'))
+ }catch(err){answer.textContent=err.message}
+ finally{$('form button').disabled=$('#reset').disabled=false;$('#q').focus()}
+}
+</script></html>

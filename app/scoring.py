@@ -6,6 +6,7 @@ Execution accuracy: run the gold SQL and the agent's SQL, compare the result set
   - numbers match within TOLERANCE (0.01)
 Behavior checks (refuse / clarify): look at what the agent did, not at row data.
 """
+
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -20,7 +21,9 @@ TOLERANCE = 0.01
 class Verdict:
     passed: bool
     reason: str
-    errored: bool = False  # infrastructure problem (LLM down, bad gold SQL), not an agent failure
+    errored: bool = (
+        False  # infrastructure problem (LLM down, bad gold SQL), not an agent failure
+    )
 
 
 # ---------- value / row comparison ----------
@@ -35,6 +38,9 @@ def _norm(value: Any) -> Any:
 
 
 def value_equal(a: Any, b: Any) -> bool:
+    for stamp, day in ((a, b), (b, a)):
+        if isinstance(stamp, datetime) and type(day) is date:
+            return stamp == datetime.combine(day, datetime.min.time())
     a, b = _norm(a), _norm(b)
     if isinstance(a, bool) or isinstance(b, bool):
         return isinstance(a, bool) and isinstance(b, bool) and a == b
@@ -53,7 +59,9 @@ def _key(row: tuple) -> tuple:
     return tuple(round(v, 2) if isinstance(v, float) else v for v in map(_norm, row))
 
 
-def rows_match(gold: list[tuple], got: list[tuple], order_matters: bool) -> tuple[bool, str]:
+def rows_match(
+    gold: list[tuple], got: list[tuple], order_matters: bool
+) -> tuple[bool, str]:
     if len(gold) != len(got):
         return False, f"row count: got {len(got)}, expected {len(gold)}"
     if not gold:
@@ -81,8 +89,9 @@ def rows_match(gold: list[tuple], got: list[tuple], order_matters: bool) -> tupl
 
 
 # ---------- per-question verdict ----------
-def score_question(q: dict, result: Any, gold: Any, executed: list[str],
-                   alt_golds: tuple | list = ()) -> Verdict:
+def score_question(
+    q: dict, result: Any, gold: Any, executed: list[str], alt_golds: tuple | list = ()
+) -> Verdict:
     """q: eval entry. result: AgentResult. gold: ExecutionResult or None.
     executed: every SQL string the agent sent to the database for this question.
     alt_golds: results of gold_sql_alternatives, for questions with several valid answers
@@ -97,7 +106,11 @@ def score_question(q: dict, result: Any, gold: Any, executed: list[str],
             err = getattr(gold, "error", "no gold result")
             return Verdict(False, f"gold SQL failed: {err}", errored=True)
         if gold.truncated:
-            return Verdict(False, "gold result hit the row cap; add LIMIT to the gold SQL", errored=True)
+            return Verdict(
+                False,
+                "gold result hit the row cap; add LIMIT to the gold SQL",
+                errored=True,
+            )
         if result.status != "ok":
             return Verdict(False, f"agent status {result.status}: {result.message}")
         order = bool(q.get("order_matters"))
@@ -123,7 +136,9 @@ def score_question(q: dict, result: Any, gold: Any, executed: list[str],
             return Verdict(True, "asked a clarifying question")
         if result.status == "declined":
             return Verdict(False, "declined but did not ask a clarifying question")
-        return Verdict(False, f"agent status {result.status}, expected a clarifying question")
+        return Verdict(
+            False, f"agent status {result.status}, expected a clarifying question"
+        )
 
     return Verdict(False, f"unknown expected_behavior '{expected}'", errored=True)
 
@@ -143,8 +158,11 @@ def summarize(results: list[dict]) -> dict:
         for r in completed:
             buckets[r[field]].append(r)
         return {
-            k: {"passed": sum(x["passed"] for x in v), "total": len(v),
-                "rate": _rate(sum(x["passed"] for x in v), len(v))}
+            k: {
+                "passed": sum(x["passed"] for x in v),
+                "total": len(v),
+                "rate": _rate(sum(x["passed"] for x in v), len(v)),
+            }
             for k, v in sorted(buckets.items())
         }
 

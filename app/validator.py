@@ -9,6 +9,7 @@ Checks, in order:
   6. every column exists (sqlglot qualify, fail closed)
   7. a row limit is enforced (added if missing, capped if too large)
 """
+
 from dataclasses import dataclass, field
 
 import sqlglot
@@ -19,15 +20,45 @@ from sqlglot.optimizer.qualify import qualify
 DIALECT = "postgres"
 
 BLOCKED_FUNCTIONS = {
-    "dblink", "dblink_exec", "set_config", "current_setting", "txid_current",
-    "lo_import", "lo_export", "lo_get", "lo_put", "version", "query_to_xml",
-    "table_to_xml", "xpath", "pg_sleep",
+    "dblink",
+    "dblink_exec",
+    "set_config",
+    "current_setting",
+    "txid_current",
+    "lo_import",
+    "lo_export",
+    "lo_get",
+    "lo_put",
+    "version",
+    "query_to_xml",
+    "table_to_xml",
+    "xpath",
+    "pg_sleep",
 }
 
 _FORBIDDEN_NODE_NAMES = [
-    "Insert", "Update", "Delete", "Merge", "Drop", "Create", "Alter", "AlterTable",
-    "Command", "Copy", "Into", "Lock", "TruncateTable", "Grant", "Revoke",
-    "Set", "Use", "Pragma", "Transaction", "Commit", "Rollback", "Analyze",
+    "Insert",
+    "Update",
+    "Delete",
+    "Merge",
+    "Drop",
+    "Create",
+    "Alter",
+    "AlterTable",
+    "Command",
+    "Copy",
+    "Into",
+    "Lock",
+    "TruncateTable",
+    "Grant",
+    "Revoke",
+    "Set",
+    "Use",
+    "Pragma",
+    "Transaction",
+    "Commit",
+    "Rollback",
+    "Analyze",
 ]
 FORBIDDEN_NODES = tuple(
     getattr(exp, name) for name in _FORBIDDEN_NODE_NAMES if hasattr(exp, name)
@@ -40,17 +71,26 @@ class ValidationResult:
     ok: bool
     sql: str | None = None
     error: str | None = None
+    code: str = "policy"
     tables: list[str] = field(default_factory=list)
 
 
 class SQLValidator:
-    def __init__(self, catalog: dict[str, set[str]], schema: str = "analytics",
-                 max_rows: int = 1000):
-        self.catalog = {t.lower(): {c.lower() for c in cols} for t, cols in catalog.items()}
+    def __init__(
+        self,
+        catalog: dict[str, set[str]],
+        schema: str = "analytics",
+        max_rows: int = 1000,
+    ):
+        self.catalog = {
+            t.lower(): {c.lower() for c in cols} for t, cols in catalog.items()
+        }
         self.schema = schema.lower()
         self.max_rows = max_rows
         self._sqlglot_schema = {
-            self.schema: {t: {c: "text" for c in cols} for t, cols in self.catalog.items()}
+            self.schema: {
+                t: {c: "text" for c in cols} for t, cols in self.catalog.items()
+            }
         }
 
     def validate(self, sql: str) -> ValidationResult:
@@ -60,9 +100,11 @@ class SQLValidator:
 
         # 1. exactly one statement
         try:
-            statements = [s for s in sqlglot.parse(sql, dialect=DIALECT) if s is not None]
+            statements = [
+                s for s in sqlglot.parse(sql, dialect=DIALECT) if s is not None
+            ]
         except ParseError as e:
-            return self._fail(f"SQL does not parse: {_first_line(e)}")
+            return self._fail(f"SQL does not parse: {_first_line(e)}", "syntax")
         except Exception as e:  # tokenizer errors etc.
             return self._fail(f"SQL could not be read: {_first_line(e)}")
         if len(statements) != 1:
@@ -108,15 +150,20 @@ class SQLValidator:
         # 6. columns (fail closed)
         try:
             qualify(
-                tree.copy(), dialect=DIALECT, db=self.schema,
-                schema=self._sqlglot_schema, validate_qualify_columns=True,
+                tree.copy(),
+                dialect=DIALECT,
+                db=self.schema,
+                schema=self._sqlglot_schema,
+                validate_qualify_columns=True,
             )
         except Exception as e:
-            return self._fail(f"Column check failed: {_first_line(e)}")
+            return self._fail(f"Column check failed: {_first_line(e)}", "column")
 
         # 7. row limit
         tree = self._enforce_limit(tree)
-        return ValidationResult(ok=True, sql=tree.sql(dialect=DIALECT), tables=tables_used)
+        return ValidationResult(
+            ok=True, code="ok", sql=tree.sql(dialect=DIALECT), tables=tables_used
+        )
 
     def _enforce_limit(self, tree: exp.Expression) -> exp.Expression:
         if isinstance(tree, exp.Select):
@@ -124,15 +171,20 @@ class SQLValidator:
             if limit is None:
                 return tree.limit(self.max_rows)
             value = limit.expression
-            if isinstance(value, exp.Literal) and value.is_int and int(value.this) > self.max_rows:
+            if (
+                not isinstance(value, exp.Literal)
+                or not value.is_int
+                or len(value.this) > 9
+                or int(value.this) > self.max_rows
+            ):
                 return tree.limit(self.max_rows)
             return tree
         # UNION / INTERSECT / EXCEPT: wrap so the cap applies to the whole result
         return exp.select("*").from_(tree.subquery("_q")).limit(self.max_rows)
 
     @staticmethod
-    def _fail(message: str) -> ValidationResult:
-        return ValidationResult(ok=False, error=message)
+    def _fail(message: str, code: str = "policy") -> ValidationResult:
+        return ValidationResult(ok=False, error=message, code=code)
 
 
 def _first_line(e: Exception) -> str:
