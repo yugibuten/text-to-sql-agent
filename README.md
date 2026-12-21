@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/2171da18-b4cc-4751-b30c-7d743d890fca
+
 # Olist Analyst
 
 A conversational text-to-SQL agent for the Olist e-commerce dataset. Ask a question in plain English and inspect the answer, the PostgreSQL query and every step the agent took to produce it.
