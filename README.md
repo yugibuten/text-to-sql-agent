@@ -1,4 +1,4 @@
-# Olist Analyst
+# Text-to-SQL Agent
 
 A conversational text-to-SQL agent for e-commerce analytics. Ask a question in plain English and inspect the answer, the PostgreSQL query and every step the agent took to produce it.
 
