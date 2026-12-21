@@ -2,11 +2,6 @@
 
 A conversational text-to-SQL agent for e-commerce analytics. Ask a question in plain English and inspect the answer, the PostgreSQL query and every step the agent took to produce it.
 
-**[▶ Watch the live demo (3:21 · MOV)](docs/demo.mov)**
-
-See the agent validate a query across three tables and rank the top five product categories by revenue in 2017.
-
-[![Terminal showing SQL validation and the five highest-revenue product categories](docs/demo-preview.png)](docs/demo.mov)
 
 ## How it works
 
