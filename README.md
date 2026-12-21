@@ -1,16 +1,7 @@
 
-
-https://github.com/user-attachments/assets/2171da18-b4cc-4751-b30c-7d743d890fca
-
 # Olist Analyst
 
 A conversational text-to-SQL agent for the Olist e-commerce dataset. Ask a question in plain English and inspect the answer, the PostgreSQL query and every step the agent took to produce it.
-
-**[▶ Watch the live demo (3:21 · MOV)](docs/olist-demo.mov)**
-
-See the agent validate a query across three tables and rank the top five product categories by revenue in 2017.
-
-[![Terminal showing SQL validation and the five highest-revenue product categories](docs/demo-preview.png)](docs/olist-demo.mov)
 
 ## How it works
 
@@ -51,6 +42,10 @@ For live questions, follow the [PostgreSQL and Gemini setup](docs/setup.md). Run
 ## Evaluation
 
 The [34-case benchmark](evals/questions.yaml) compares returned rows with reference SQL and checks whether the agent clarifies or refuses when appropriate. The [earlier glossary version](evals/results/run-20261201-115155-glossary-fix.json) passed 32 of 34 cases. That score predates LangGraph. A fresh live evaluation of this version is still pending.
+
+
+## Demo Video
+https://github.com/user-attachments/assets/2171da18-b4cc-4751-b30c-7d743d890fca
 
 ```sh
 python -m pytest -q
