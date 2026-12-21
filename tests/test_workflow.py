@@ -187,3 +187,14 @@ def test_cache_across_workers(tmp_path):
         )
     finally:
         client.close()
+
+
+def test_live_trace(capsys):
+    from scripts.demo import display_step
+
+    agent, ex = sequence(BAD, GOOD)
+    result = Conversation(agent).ask("Count orders", on_step=display_step)
+    output = capsys.readouterr().out
+    assert result.status == "ok" and len(ex.calls) == 1
+    assert output.index("missing") < output.index("REPAIR") < output.index("42")
+    assert "Approved" in output

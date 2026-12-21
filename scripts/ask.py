@@ -30,20 +30,24 @@ def show(r: AgentResult) -> None:
     if r.message:
         print(f"note   : {r.message}")
     if r.status == "ok":
-        widths = [
-            max(len(str(c)), *(len(_fmt(row[i])) for row in r.rows[:MAX_PRINT_ROWS]), 1)
-            for i, c in enumerate(r.columns)
-        ]
-        print("\n" + " | ".join(str(c).ljust(w) for c, w in zip(r.columns, widths)))
-        print("-+-".join("-" * w for w in widths))
-        for row in r.rows[:MAX_PRINT_ROWS]:
-            print(" | ".join(_fmt(v).ljust(w) for v, w in zip(row, widths)))
-        extra = len(r.rows) - MAX_PRINT_ROWS
-        if extra > 0:
-            print(f"... {extra} more rows")
-        if r.truncated:
-            print("(result truncated at the row cap)")
+        show_rows(r)
     print(f"timings: {r.timings_ms}\n")
+
+
+def show_rows(r: AgentResult) -> None:
+    widths = [
+        max(len(str(c)), *(len(_fmt(row[i])) for row in r.rows[:MAX_PRINT_ROWS]), 1)
+        for i, c in enumerate(r.columns)
+    ]
+    print("\n" + " | ".join(str(c).ljust(w) for c, w in zip(r.columns, widths)))
+    print("-+-".join("-" * w for w in widths))
+    for row in r.rows[:MAX_PRINT_ROWS]:
+        print(" | ".join(_fmt(v).ljust(w) for v, w in zip(row, widths)))
+    extra = len(r.rows) - MAX_PRINT_ROWS
+    if extra > 0:
+        print(f"... {extra} more rows")
+    if r.truncated:
+        print("(result truncated at the row cap)")
 
 
 def _fmt(value) -> str:

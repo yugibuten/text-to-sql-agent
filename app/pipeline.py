@@ -76,15 +76,19 @@ class TextToSQLAgent:
         executor = Executor(s.agent_db_url, s.max_rows)
         return cls(catalog, llm, validator, executor, s.max_repairs, s.schema_top_k)
 
-    def ask(self, question: str, *, history=None) -> AgentResult:
+    def ask(self, question: str, *, history=None, on_step=None) -> AgentResult:
         if not question.strip() or len(question) > 2000:
             raise ValueError("Provide a question of 1–2000 characters.")
-        state = self.graph.invoke(
-            {
-                "result": AgentResult(question, "ok"),
-                "history": history or [],
-                "seen": [],
-            },
-            config={"recursion_limit": 32},
-        )
-        return state["result"]
+        initial = {
+            "result": AgentResult(question, "ok"),
+            "history": history or [],
+            "seen": [],
+        }
+        config = {"recursion_limit": 32}
+        if on_step is None:
+            return self.graph.invoke(initial, config=config)["result"]
+        for event in self.graph.stream(initial, config=config, stream_mode="updates"):
+            for node, update in event.items():
+                result = update["result"]
+                on_step(node, result, update)
+        return result

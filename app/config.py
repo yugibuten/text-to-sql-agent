@@ -30,7 +30,7 @@ class Settings:
     max_rows: int = int(os.environ.get("MAX_ROWS", "1000"))
     max_repairs: int = int(os.getenv("MAX_REPAIRS", "2"))
     schema_top_k: int = int(os.getenv("SCHEMA_TOP_K", "0"))
-    cache_path: Path = ROOT / ".cache" / "llm_cache.sqlite"
+    cache_path: Path | None = ROOT / ".cache" / "llm_cache.sqlite"
 
     def __post_init__(self):
         if (

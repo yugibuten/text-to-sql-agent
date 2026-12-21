@@ -89,8 +89,8 @@ class Conversation:
         self.agent = agent
         self.history = []
 
-    def ask(self, question):
-        r = self.agent.ask(question, history=self.history)
+    def ask(self, question, *, on_step=None):
+        r = self.agent.ask(question, history=self.history, on_step=on_step)
         if r.status == "ok" or r.intent == "clarify":
             self.history.append(
                 {"question": question, "response": (r.sql or r.message or "")[:3000]}
